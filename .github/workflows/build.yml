@@ -1,34 +1,31 @@
-name: Compilar APK
+name: Android CI
 
 on:
   push:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
-  workflow_dispatch:  # Permite ejecutar manualmente desde la interfaz de GitHub
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout código
-      uses: actions/checkout@v4
-
-    - name: Configurar JDK 17
+    - uses: actions/checkout@v4
+    
+    - name: Set up JDK 17
       uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
         cache: gradle
 
-    - name: Dar permisos a gradlew
-      run: chmod +x gradlew
+    - name: Build with Gradle (using official action)
+      uses: gradle/gradle-build-action@v2
+      with:
+        arguments: build
 
-    - name: Compilar APK (debug)
-      run: ./gradlew assembleDebug
-
-    - name: Subir APK como artefacto
+    - name: Upload APK
       uses: actions/upload-artifact@v4
       with:
         name: app-debug
