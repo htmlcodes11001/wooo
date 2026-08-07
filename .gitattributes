@@ -1,3 +1,7 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:45bce1e1164d462596c8431398d51a565b17948f57aec6d00a5fa0e0cb2b2368
-size 217
+# Git LFS attributes: only store large binary artifacts in LFS
+# Keep small text files in Git
+*.jar filter=lfs diff=lfs merge=lfs -text
+*.aar filter=lfs diff=lfs merge=lfs -text
+*.so  filter=lfs diff=lfs merge=lfs -text
+# Native libs
+app/**/libs/** filter=lfs diff=lfs merge=lfs -text
