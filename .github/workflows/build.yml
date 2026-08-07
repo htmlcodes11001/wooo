@@ -26,7 +26,7 @@ jobs:
         git lfs install --local
         git lfs pull
 
-    - name: Make gradlew executable if present
+    - name: Make gradlew executable
       run: |
         if [ -f ./gradlew ]; then chmod +x ./gradlew; fi
 
@@ -39,25 +39,29 @@ jobs:
 
     - name: Install Android SDK (command line tools) and build tools
       run: |
-        mkdir -p $ANDROID_SDK_ROOT/cmdline-tools
-        cd $ANDROID_SDK_ROOT
+        mkdir -p "$ANDROID_SDK_ROOT/cmdline-tools"
+        cd "$ANDROID_SDK_ROOT"
         wget https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline.zip
         unzip -q cmdline.zip -d cmdline-tools
         mv cmdline-tools/cmdline-tools cmdline-tools/latest || true
-        export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
+        export PATH="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH"
         yes | sdkmanager --licenses
         sdkmanager "platform-tools" "platforms;android-33" "build-tools;33.0.2"
       shell: bash
 
-    - name: Build (use Gradle wrapper if available, otherwise download Gradle)
+    - name: Create local.properties
+      run: |
+        echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+
+    - name: Build (use gradlew script or wrapper)
       run: |
         set -e
         if [ -f ./gradlew ] && [ -x ./gradlew ]; then
-          echo "Using Gradle wrapper"
+          echo "Using gradlew"
           ./gradlew assembleDebug --no-daemon
         else
-          echo "Gradle wrapper not available; downloading Gradle"
-          wget https://services.gradle.org/distributions/gradle-8.4-bin.zip
+          echo "gradlew missing or not executable; attempting to run downloaded Gradle"
+          wget https://services.gradle.org/distributions/gradle-8.4-bin.zip -O gradle-8.4-bin.zip
           unzip -q gradle-8.4-bin.zip
           export GRADLE_HOME=$(pwd)/gradle-8.4
           export PATH=$GRADLE_HOME/bin:$PATH
